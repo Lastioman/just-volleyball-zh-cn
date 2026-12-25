@@ -278,6 +278,6 @@ try {
     Write-Host ('游戏目录：'+$GameDir)
 } catch {
     Write-Host ('未完成：'+$_.Exception.Message) -ForegroundColor Red
-    Write-Host '如果是权限不足，请将安装包放在可写入的资料夹，并以系统管理员身份执行 Install.cmd。'
+    Write-Host '如果是权限不足，请将安装包放在可写入的文件夹，并以系统管理员身份执行 Install.cmd。'
     exit 1
 }
