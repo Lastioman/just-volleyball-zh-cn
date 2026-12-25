@@ -7,9 +7,9 @@ signal effect_preview_requested()
 signal trail_preview_requested()
 signal score_preview_requested()
 
-const CONFIG_PATH = "user://jv_zh_tw/preferences.cfg"
+const CONFIG_PATH = "user://jv_zh_cn/preferences.cfg"
 const EFFECT_KEYS = ["off", "ring", "star", "comic", "fire", "ice", "electric", "portal", "enchant"]
-const EFFECT_LABELS = ["關閉", "光環衝擊", "星芒爆發", "漫畫撞擊", "火焰爆發", "冰雪碎晶", "雷電衝擊", "終界珍珠風格", "附魔符文"]
+const EFFECT_LABELS = ["关闭", "光环冲击", "星芒爆发", "漫画撞击", "火焰爆发", "冰雪碎晶", "雷电冲击", "终界珍珠风格", "附魔符文"]
 const DEFAULTS = {
 	"font_weight": "bold",
 	"font_scale": 1.0,
@@ -129,23 +129,23 @@ func _load_options() -> void:
 		_options.trail_enabled = false
 
 func _save_options() -> void:
-	var directory = ProjectSettings.globalize_path("user://jv_zh_tw")
+	var directory = ProjectSettings.globalize_path("user://jv_zh_cn")
 	var result = DirAccess.make_dir_recursive_absolute(directory)
 	if result != OK and result != ERR_ALREADY_EXISTS:
-		_set_status("設定已套用；無法建立儲存資料夾。", true)
+		_set_status("设置已应用；无法建立保存文件夹。", true)
 		return
 	var config = ConfigFile.new()
 	for key in DEFAULTS:
 		config.set_value("presentation", key, _options[key])
 	var temporary = CONFIG_PATH + ".tmp"
 	if config.save(temporary) != OK:
-		_set_status("設定已套用；無法寫入設定檔。", true)
+		_set_status("设置已应用；无法写入设置文件。", true)
 		return
 	var error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary), ProjectSettings.globalize_path(CONFIG_PATH))
 	if error != OK:
-		_set_status("設定已套用；儲存失敗，重開遊戲後可能還原。", true)
+		_set_status("设置已应用；保存失败，重开游戏后可能还原。", true)
 		return
-	_set_status("已儲存・下次啟動會沿用", false)
+	_set_status("已保存・下次启动会沿用", false)
 
 func _set_status(value: String, failed: bool) -> void:
 	if is_instance_valid(_status):
@@ -166,7 +166,7 @@ func _style(background: Color, border: Color, radius: int = 14) -> StyleBoxFlat:
 
 func _load_font() -> Font:
 	var font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC", "Microsoft YaHei", "sans-serif"])
+	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Microsoft JhengHei", "sans-serif"])
 	font.font_weight = 600
 	return font
 
@@ -230,14 +230,14 @@ func _build_ui() -> void:
 
 	var header = HBoxContainer.new()
 	content.add_child(header)
-	var title = _label("繁中模組設定", 28, Color("ffe06a"))
+	var title = _label("简中模组设置", 28, Color("ffe06a"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var close = _button("關閉  Esc")
+	var close = _button("关闭  Esc")
 	close.add_theme_font_size_override("font_size", 16)
 	close.pressed.connect(func(): set_open(false))
 	header.add_child(close)
-	content.add_child(_label("介面更清楚，擊球更有感。", 16, Color("acbbc9")))
+	content.add_child(_label("界面更清楚，击球更有感。", 16, Color("acbbc9")))
 	var separator = HSeparator.new()
 	content.add_child(separator)
 
@@ -251,10 +251,10 @@ func _build_ui() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 18)
 	scroll.add_child(rows)
-	rows.add_child(_label("文字與閱讀", 19, Color("ffe06a")))
+	rows.add_child(_label("文字与阅读", 19, Color("ffe06a")))
 	_weight = OptionButton.new()
-	_weight.add_item("清晰粗體", 0)
-	_weight.add_item("標準字重", 1)
+	_weight.add_item("清晰粗体", 0)
+	_weight.add_item("标准字重", 1)
 	_weight.item_selected.connect(func(index): set_option("font_weight", "bold" if index == 0 else "normal"))
 	_add_row(rows, "中文字重", _weight)
 	var scale_box = HBoxContainer.new()
@@ -270,24 +270,24 @@ func _build_ui() -> void:
 	_scale_value.custom_minimum_size.x = 54
 	_scale_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	scale_box.add_child(_scale_value)
-	_add_row(rows, "中文介面大小", scale_box)
+	_add_row(rows, "中文界面大小", scale_box)
 	_contrast = CheckButton.new()
-	_contrast.text = "提高次要文字對比"
+	_contrast.text = "提高次要文字对比"
 	_contrast.toggled.connect(func(value): set_option("high_contrast", value))
 	rows.add_child(_contrast)
 	rows.add_child(HSeparator.new())
-	rows.add_child(_label("擊打與球跡", 19, Color("ffe06a")))
+	rows.add_child(_label("击打与球迹", 19, Color("ffe06a")))
 	_effect = OptionButton.new()
 	for text in EFFECT_LABELS:
 		_effect.add_item(text)
 	_effect.item_selected.connect(func(index): set_option("hit_effect", EFFECT_KEYS[index]))
-	_add_row(rows, "特效主題（擊打＋球跡）", _effect)
+	_add_row(rows, "特效主题（击打＋球迹）", _effect)
 	_quality = OptionButton.new()
-	for text in ["自動調節（建議）", "完整細節", "精簡裝飾"]:
+	for text in ["自动调节（建议）", "完整细节", "精简装饰"]:
 		_quality.add_item(text)
 	_quality.item_selected.connect(func(index): set_option("effect_quality", ["auto", "high", "low"][index]))
-	_add_row(rows, "特效細節", _quality)
-	var quality_hint = _label("自動模式在畫面吃緊時減少裝飾光絲，保留主體球跡與原生球權提示。", 14, Color("a2b4c6"))
+	_add_row(rows, "特效细节", _quality)
+	var quality_hint = _label("自动模式在画面吃紧时减少装饰光丝，保留主体球迹与原生球权提示。", 14, Color("a2b4c6"))
 	quality_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(quality_hint)
 	var intensity_box = HBoxContainer.new()
@@ -303,18 +303,18 @@ func _build_ui() -> void:
 	_intensity_value.custom_minimum_size.x = 54
 	_intensity_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	intensity_box.add_child(_intensity_value)
-	_add_row(rows, "特效強度", intensity_box)
-	_preview = _button("預覽整組效果")
-	_preview.tooltip_text = "以移動示範球預覽同一主題的擊打特效與球跡。"
+	_add_row(rows, "特效强度", intensity_box)
+	_preview = _button("预览整组效果")
+	_preview.tooltip_text = "以移动示范球预览同一主题的击打特效与球迹。"
 	_preview.pressed.connect(func(): effect_preview_requested.emit())
-	_add_row(rows, "效果預覽", _preview)
+	_add_row(rows, "效果预览", _preview)
 	rows.add_child(HSeparator.new())
-	rows.add_child(_label("球的軌跡", 19, Color("ffe06a")))
+	rows.add_child(_label("球的轨迹", 19, Color("ffe06a")))
 	_trail_enabled = CheckButton.new()
-	_trail_enabled.text = "開啟搭配的球跡"
+	_trail_enabled.text = "开启搭配的球迹"
 	_trail_enabled.toggled.connect(func(value): set_option("trail_enabled", value))
 	rows.add_child(_trail_enabled)
-	_trail_style = _label("光環衝擊", 17, Color("afbdcd"))
+	_trail_style = _label("光环冲击", 17, Color("afbdcd"))
 	_add_row(rows, "目前搭配", _trail_style)
 	var trail_intensity_box = HBoxContainer.new()
 	_trail_intensity = HSlider.new()
@@ -329,7 +329,7 @@ func _build_ui() -> void:
 	_trail_intensity_value.custom_minimum_size.x = 54
 	_trail_intensity_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	trail_intensity_box.add_child(_trail_intensity_value)
-	_add_row(rows, "球跡強度", trail_intensity_box)
+	_add_row(rows, "球迹强度", trail_intensity_box)
 	var trail_lifetime_box = HBoxContainer.new()
 	_trail_lifetime = HSlider.new()
 	_trail_lifetime.min_value = 0.15
@@ -343,18 +343,18 @@ func _build_ui() -> void:
 	_trail_lifetime_value.custom_minimum_size.x = 76
 	_trail_lifetime_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	trail_lifetime_box.add_child(_trail_lifetime_value)
-	_add_row(rows, "殘留時間", trail_lifetime_box)
+	_add_row(rows, "残留时间", trail_lifetime_box)
 	_spike_showcase = CheckButton.new()
-	_spike_showcase.text = "殺球強化軌跡"
+	_spike_showcase.text = "杀球强化轨迹"
 	_spike_showcase.toggled.connect(func(value): set_option("spike_showcase", value))
 	rows.add_child(_spike_showcase)
-	var spike_hint = _label("殺球加上能量尾翼與氣流；原生敵我球權軌跡會保留。", 14, Color("a2b4c6"))
+	var spike_hint = _label("杀球加上能量尾翼与气流；原生敌我球权轨迹会保留。", 14, Color("a2b4c6"))
 	spike_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(spike_hint)
 	rows.add_child(HSeparator.new())
 	rows.add_child(_label("得分演出", 19, Color("ffe06a")))
 	_score_showcase = CheckButton.new()
-	_score_showcase.text = "華麗得分記分板"
+	_score_showcase.text = "华丽得分记分板"
 	_score_showcase.toggled.connect(func(value): set_option("score_showcase", value))
 	rows.add_child(_score_showcase)
 	var score_box = HBoxContainer.new()
@@ -370,29 +370,29 @@ func _build_ui() -> void:
 	_score_intensity_value.custom_minimum_size.x = 54
 	_score_intensity_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	score_box.add_child(_score_intensity_value)
-	_add_row(rows, "演出強度", score_box)
-	var score_preview = _button("預覽得分演出")
+	_add_row(rows, "演出强度", score_box)
+	var score_preview = _button("预览得分演出")
 	score_preview.pressed.connect(func(): score_preview_requested.emit())
-	_add_row(rows, "演出預覽", score_preview)
+	_add_row(rows, "演出预览", score_preview)
 	rows.add_child(HSeparator.new())
-	rows.add_child(_label("趣味統計", 19, Color("ffe06a")))
+	rows.add_child(_label("趣味统计", 19, Color("ffe06a")))
 	_fun = CheckButton.new()
-	_fun.text = "結算顯示所有玩家的撲倒次數"
+	_fun.text = "结算显示所有玩家的扑倒次数"
 	_fun.toggled.connect(func(value): set_option("fun_stats", value))
 	rows.add_child(_fun)
-	var hint = _label("擊打特效與球跡只影響本機畫面；連線趣味統計由房主同步。", 14, Color("a2b4c6"))
+	var hint = _label("击打特效与球迹只影响本机画面；连线趣味统计由房主同步。", 14, Color("a2b4c6"))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(hint)
 
 	content.add_child(HSeparator.new())
-	_status = _label("設定會自動儲存", 14, Color("9fb0bf"))
+	_status = _label("设置会自动保存", 14, Color("9fb0bf"))
 	content.add_child(_status)
 	var footer = HBoxContainer.new()
 	content.add_child(footer)
-	var version = _label("模組 v1.3.0  ·  遊戲 v1.0.4.3", 14, Color("9fb0bf"))
+	var version = _label("模组 v1.3.0-zhCN · 游戏 v1.0.4.3", 14, Color("9fb0bf"))
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(version)
-	var reset = _button("恢復預設")
+	var reset = _button("恢复默认")
 	reset.add_theme_font_size_override("font_size", 16)
 	reset.pressed.connect(_reset_options)
 	footer.add_child(reset)
@@ -424,7 +424,7 @@ func _refresh_controls() -> void:
 	_intensity.modulate.a = 1.0 if _intensity.editable else 0.45
 	_preview.disabled = _options.hit_effect == "off"
 	_trail_enabled.set_pressed_no_signal(_options.trail_enabled)
-	_trail_style.text = EFFECT_LABELS[EFFECT_KEYS.find(_options.hit_effect)] if _options.trail_enabled else "球跡已關閉"
+	_trail_style.text = EFFECT_LABELS[EFFECT_KEYS.find(_options.hit_effect)] if _options.trail_enabled else "球迹已关闭"
 	_trail_intensity.set_value_no_signal(_options.trail_intensity)
 	_trail_intensity_value.text = "%d%%" % roundi(_options.trail_intensity * 100)
 	_trail_lifetime.set_value_no_signal(_options.trail_lifetime)
