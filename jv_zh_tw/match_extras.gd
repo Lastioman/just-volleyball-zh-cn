@@ -382,7 +382,7 @@ func _update_results(state: Dictionary) -> void:
 		label.add_theme_font_override("font", font)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.tooltip_text = "趣味统计，仅计本机主要玩家。依同队鱼跃、实际倒地事件与碰撞推力比对；来源不明不计。不是右键按下次數，也不是官方战绩。"
+		label.tooltip_text = "趣味统计，仅计本机主要玩家。依同队鱼跃、实际倒地事件与碰撞推力比对；来源不明不计。不是右键按下次数，也不是官方战绩。"
 		row.add_child(label)
 		inner.add_child(row)
 		var buttons = inner.get_node_or_null("Buttons")
