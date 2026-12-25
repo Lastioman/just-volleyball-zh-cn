@@ -4,9 +4,9 @@
 )
 
 $ErrorActionPreference = 'Stop'
-$packageId = 'codex.just-volleyball.zh-TW.v1'
-$modName = 'jv_zh_tw'
-$autoloadKey = 'JVTraditionalChinese'
+$packageId = 'codex.just-volleyball.zh-CN.v1'
+$modName = 'jv_zh_cn'
+$autoloadKey = 'JVSimplifiedChinese'
 $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
 
 function Read-Config([string]$Path) {
@@ -31,7 +31,7 @@ function Read-Config([string]$Path) {
 function Write-Config([string]$Path, $Config, [string]$Value) {
     [byte[]]$body = $Config.Encoding.GetBytes($Value)
     [byte[]]$bytes = @($Config.Prefix) + @($body)
-    $temp = $Path + '.jv-zhTW-' + [guid]::NewGuid().ToString('N') + '.tmp'
+    $temp = $Path + '.jv-zhCN-' + [guid]::NewGuid().ToString('N') + '.tmp'
     try {
         [IO.File]::WriteAllBytes($temp, $bytes)
         Move-Item -LiteralPath $temp -Destination $Path -Force
@@ -113,7 +113,7 @@ function Find-Game {
             }
         }
     }
-    throw '找不到遊戲。請使用：powershell -ExecutionPolicy Bypass -File .\Setup.ps1 -GameDir "你的遊戲目錄"'
+    throw '找不到游戏。请使用：powershell -ExecutionPolicy Bypass -File .\Setup.ps1 -GameDir "你的游戏目录"'
 }
 
 try {
@@ -121,14 +121,14 @@ try {
     $GameDir = [IO.Path]::GetFullPath($GameDir).TrimEnd('\')
     if (-not (Test-Path -LiteralPath (Join-Path $GameDir 'volleyball.exe')) -or
         -not (Test-Path -LiteralPath (Join-Path $GameDir 'volleyball.pck'))) {
-        throw '選定目錄必須同時包含 volleyball.exe 與 volleyball.pck。'
+        throw '所选目录必须同时包含 volleyball.exe 与 volleyball.pck。'
     }
     if (Get-Process -Name volleyball -ErrorAction SilentlyContinue) {
-        throw '請先完全關閉 just volleyball，再執行安裝或移除。'
+        throw '请先完全关闭 just volleyball，再执行安装或移除。'
     }
     $target = Assert-ChildPath (Join-Path $GameDir $modName) $GameDir
     if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw 'jv_zh_tw 是連結目錄，已停止以避免修改其他位置。'
+        throw 'jv_zh_cn 是链接目录，已停止以避免修改其他位置。'
     }
     $cfgPath = Join-Path $GameDir 'override.cfg'
     $cfg = Read-Config $cfgPath
@@ -136,16 +136,16 @@ try {
     if ($cfg.Exists) { $oldRaw = [IO.File]::ReadAllBytes($cfgPath) }
     $marker = Join-Path $target 'package-id.txt'
     $owned = (Test-Path -LiteralPath $marker) -and ([IO.File]::ReadAllText($marker).Trim() -eq $packageId)
-    $keyPattern = '(?m)^[ \t]*JVTraditionalChinese[ \t]*=[^\r\n]*(?:\r?\n|$)'
+    $keyPattern = '(?m)^[ \t]*JVSimplifiedChinese[ \t]*=[^\r\n]*(?:\r?\n|$)'
     $autoloadBody = Autoload-Body $cfg.Text
     $keyMatches = [regex]::Matches($autoloadBody.Text, $keyPattern)
     $infoPath = Join-Path $target 'install-info.json'
 
     if ($Action -eq 'Uninstall') {
         if (-not $owned -and $keyMatches.Count -gt 0) {
-            throw '找到同名載入設定，但無法確認是本模組；已停止，避免改到其他模組。'
+            throw '找到同名载入设定，但无法确认是本模组；已停止，避免改到其他模组。'
         }
-        if (-not $owned) { Write-Host '本模組尚未安裝。'; exit 0 }
+        if (-not $owned) { Write-Host '本模组尚未安装。'; exit 0 }
         $info = $null
         if (Test-Path -LiteralPath $infoPath) { $info = [IO.File]::ReadAllText($infoPath) | ConvertFrom-Json }
         $newText = Remove-AutoloadEntry $cfg.Text
@@ -167,8 +167,8 @@ try {
             } else { Write-Config $cfgPath $cfg $newText }
         }
         # Keep assets/backups. With no autoload entry these cannot run and make reinstall possible.
-        Write-Host '已停用繁體中文模組；可以從 Steam 啟動原版。'
-        Write-Host '翻譯檔與備份保留在 jv_zh_tw；不會修改存檔。'
+        Write-Host '已停用简体中文模组；可以从 Steam 启动原版。'
+        Write-Host '翻译文件与备份保留在 jv_zh_cn；不会修改存档。'
         exit 0
     }
 
@@ -176,7 +176,7 @@ try {
     if (Test-Path -LiteralPath $manifestPath) {
         $build = [regex]::Match([IO.File]::ReadAllText($manifestPath),'"buildid"\s+"([0-9]+)"')
         if ($build.Success -and $build.Groups[1].Value -ne '26937150') {
-            Write-Host ('提醒：目前 Build '+$build.Groups[1].Value+'，與此版驗證的 26937150 不同；可能需要相容性檢查。')
+            Write-Host ('提醒：目前 Build '+$build.Groups[1].Value+'，与此版验证的 26937150 不同；可能需要兼容性检查。')
         }
     }
 
@@ -190,20 +190,20 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $source 'topple_stats.gd')) -or
         -not (Test-Path -LiteralPath (Join-Path $source 'ball_trails.gd')) -or
         -not (Test-Path -LiteralPath (Join-Path $source 'score_showcase.gd'))) {
-        throw '安裝包不完整，請先完整解壓縮所有檔案。'
+        throw '安装包不完整，请先完整解压缩所有文件。'
     }
     if ((Test-Path -LiteralPath $target) -and -not $owned) {
-        throw '遊戲內已有不屬於本安裝包的 jv_zh_tw 目錄；已停止，避免覆蓋。'
+        throw '游戏内已有不属于本安装包的 jv_zh_cn 目录；已停止，避免覆盖。'
     }
     if ($keyMatches.Count -gt 0 -and -not $owned) {
-        throw 'override.cfg 已有同名載入項目；已停止，避免覆蓋。'
+        throw 'override.cfg 已有同名载入项目；已停止，避免覆盖。'
     }
     $sections = [regex]::Matches($cfg.Text, '(?m)^[ \t]*\[autoload\][ \t]*(?:[;#][^\r\n]*)?(?:\r?\n|$)')
-    if ($sections.Count -gt 1) { throw 'override.cfg 包含重複的 [autoload] 區段，請先檢查此檔案。' }
+    if ($sections.Count -gt 1) { throw 'override.cfg 包含重复的 [autoload] 区段，请先检查此文件。' }
     $newline = "`n"
     if ($cfg.Text.Contains("`r`n")) { $newline = "`r`n" }
     $value = '*' + $target.Replace('\','/') + '/localize.gd'
-    if ($value.Contains('"')) { throw '遊戲目錄不能包含雙引號。' }
+    if ($value.Contains('"')) { throw '游戏目录不能包含双引号。' }
     $line = $autoloadKey + '="' + $value + '"' + $newline
     $baseText = Remove-AutoloadEntry $cfg.Text
     $sections = [regex]::Matches($baseText, '(?m)^[ \t]*\[autoload\][ \t]*(?:[;#][^\r\n]*)?(?:\r?\n|$)')
@@ -221,8 +221,8 @@ try {
         $newText = $baseText+$addedBlock
     }
 
-    $staging = Assert-ChildPath (Join-Path $GameDir ('jv_zh_tw.staging.'+[guid]::NewGuid().ToString('N'))) $GameDir
-    $rollback = Assert-ChildPath (Join-Path $GameDir ('jv_zh_tw.rollback.'+[guid]::NewGuid().ToString('N'))) $GameDir
+    $staging = Assert-ChildPath (Join-Path $GameDir ('jv_zh_cn.staging.'+[guid]::NewGuid().ToString('N'))) $GameDir
+    $rollback = Assert-ChildPath (Join-Path $GameDir ('jv_zh_cn.rollback.'+[guid]::NewGuid().ToString('N'))) $GameDir
     $hadTarget = Test-Path -LiteralPath $target
     $movedOld = $false
     $newTargetPlaced = $false
@@ -231,7 +231,7 @@ try {
         New-Item -ItemType Directory -Path $staging | Out-Null
         foreach ($item in Get-ChildItem -LiteralPath $source -Force) {
             if ($item.Name -notin @('backup','install-info.json')) {
-                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '安裝包不可包含連結檔案。' }
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '安装包不可包含链接文件。' }
                 Copy-Item -LiteralPath $item.FullName -Destination $staging -Recurse -Force
             }
         }
@@ -273,11 +273,11 @@ try {
         Remove-TaskDirectory $staging $GameDir
         if ($committed) { Remove-TaskDirectory $rollback $GameDir }
     }
-    Write-Host '繁體中文模組已安裝。請照常從 Steam 啟動遊戲。'
-    Write-Host '需要恢復原文時，請關閉遊戲並執行 Uninstall.cmd。'
-    Write-Host ('遊戲目錄：'+$GameDir)
+    Write-Host '简体中文模组已安装。请照常从 Steam 启动游戏。'
+    Write-Host '需要恢复原文时，请关闭游戏并执行 Uninstall.cmd。'
+    Write-Host ('游戏目录：'+$GameDir)
 } catch {
     Write-Host ('未完成：'+$_.Exception.Message) -ForegroundColor Red
-    Write-Host '如果是權限不足，請將安裝包放在可寫入的資料夾，並以系統管理員身分執行 Install.cmd。'
+    Write-Host '如果是权限不足，请将安装包放在可写入的资料夹，并以系统管理员身份执行 Install.cmd。'
     exit 1
 }
