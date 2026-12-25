@@ -67,7 +67,7 @@ func _ready() -> void:
 		_caption.text = "啪！"
 		if _comic_font_shared == null:
 			var font = SystemFont.new()
-			font.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC"])
+			font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC"])
 			font.font_weight = 700
 			_comic_font_shared = font
 		_caption.font = _comic_font_shared
