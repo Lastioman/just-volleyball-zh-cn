@@ -14,7 +14,7 @@ var _preview_style := "ring"
 var _preview_ball: Node3D
 var _trail_manager: Node
 var _started_msec := 0
-const NAMES = {"off": "關閉", "ring": "光環衝擊", "star": "星芒爆發", "comic": "漫畫撞擊", "fire": "火焰爆發", "ice": "冰雪碎晶", "electric": "雷電衝擊", "portal": "終界珍珠風格", "enchant": "附魔符文"}
+const NAMES = {"off": "关闭", "ring": "光环冲击", "star": "星芒爆发", "comic": "漫画撞击", "fire": "火焰爆发", "ice": "冰雪碎晶", "electric": "雷电冲击", "portal": "终界珍珠风格", "enchant": "附魔符文"}
 
 func _ready() -> void:
 	set_meta("jv_mod_ui", true)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	_card.add_child(box)
 	var title = Label.new()
-	title.text = "整組效果預覽：" + str(NAMES.get(_preview_style, "光環衝擊"))
+	title.text = "整组效果预览：" + str(NAMES.get(_preview_style, "光环冲击"))
 	title.add_theme_color_override("font_color", Color("ffe06a"))
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
@@ -79,13 +79,13 @@ func _ready() -> void:
 	camera.current = true
 	_build_trail_preview()
 	var caption = Label.new()
-	caption.text = "同一主題的擊打與球跡，會隨著示範球一起顯示。" if bool(options.get("trail_enabled", true)) else "球跡已關閉；示範球會呈現目前的擊打特效。"
+	caption.text = "同一主题的击打与球迹，会随着示范球一起显示。" if bool(options.get("trail_enabled", true)) else "球迹已关闭；示范球会呈现目前的击打特效。"
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.add_theme_font_size_override("font_size", 14)
 	caption.add_theme_color_override("font_color", Color("afbdcd"))
 	box.add_child(caption)
 	var close = Button.new()
-	close.text = "返回設定  Esc"
+	close.text = "返回设置  Esc"
 	close.custom_minimum_size.y = 40
 	close.pressed.connect(_dismiss)
 	box.add_child(close)
