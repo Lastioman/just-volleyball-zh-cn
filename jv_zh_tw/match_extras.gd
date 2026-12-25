@@ -377,12 +377,12 @@ func _update_results(state: Dictionary) -> void:
 		label.add_theme_color_override("font_color", Color("293346"))
 		label.add_theme_font_size_override("font_size", 18)
 		var font = SystemFont.new()
-		font.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC"])
+		font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC"])
 		font.font_weight = 700
 		label.add_theme_font_override("font", font)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.tooltip_text = "趣味統計，僅計本機主要玩家。依同隊魚躍、實際倒地事件與碰撞推力比對；來源不明不計。不是右鍵按下次數，也不是官方戰績。"
+		label.tooltip_text = "趣味统计，仅计本机主要玩家。依同队鱼跃、实际倒地事件与碰撞推力比对；来源不明不计。不是右键按下次數，也不是官方战绩。"
 		row.add_child(label)
 		inner.add_child(row)
 		var buttons = inner.get_node_or_null("Buttons")
@@ -393,7 +393,7 @@ func _update_results(state: Dictionary) -> void:
 	row.visible = bool(_options.fun_stats)
 	var label = state.label.get_ref() if state.label is WeakRef else null
 	if is_instance_valid(label):
-		label.text = "右鍵撲倒隊友：—（加入方缺少碰撞來源資料）" if int(game.get("_net_role")) == 2 else "右鍵撲倒隊友：%d 次　｜　本機判定" % int(state.count)
+		label.text = "右键扑倒队友：—（加入方缺少碰撞来源数据）" if int(game.get("_net_role")) == 2 else "右键扑倒队友：%d 次　｜　本机判定" % int(state.count)
 
 func _prune_effects() -> void:
 	var alive: Array[WeakRef] = []
