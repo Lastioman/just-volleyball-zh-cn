@@ -24,23 +24,23 @@ FILES = (
     "docs/VALIDATION-v1.3.0.md",
     "LICENSE",
     "NOTICE.md",
-    "jv_zh_tw/localize.gd",
-    "jv_zh_tw/settings_panel.gd",
-    "jv_zh_tw/match_extras.gd",
-    "jv_zh_tw/impact_glyph.gd",
-    "jv_zh_tw/effect_preview.gd",
-    "jv_zh_tw/topple_stats.gd",
-    "jv_zh_tw/ball_trails.gd",
-    "jv_zh_tw/score_showcase.gd",
-    "jv_zh_tw/translations.json",
-    "jv_zh_tw/guide_zhTW.pck",
-    "jv_zh_tw/package-id.txt",
+    "jv_zh_cn/localize.gd",
+    "jv_zh_cn/settings_panel.gd",
+    "jv_zh_cn/match_extras.gd",
+    "jv_zh_cn/impact_glyph.gd",
+    "jv_zh_cn/effect_preview.gd",
+    "jv_zh_cn/topple_stats.gd",
+    "jv_zh_cn/ball_trails.gd",
+    "jv_zh_cn/score_showcase.gd",
+    "jv_zh_cn/translations.json",
+    "jv_zh_cn/guide_zhCN.pck",
+    "jv_zh_cn/package-id.txt",
 )
 FORMAT = re.compile(r"%[-+0 #]*[0-9]*(?:\.[0-9]+)?[sdf]")
 
 
 def validate() -> None:
-    messages = json.loads((ROOT / "jv_zh_tw/translations.json").read_text(encoding="utf-8"))
+    messages = json.loads((ROOT / "jv_zh_cn/translations.json").read_text(encoding="utf-8"))
     if not isinstance(messages, dict) or not messages:
         raise ValueError("translations.json must contain a nonempty object")
     for source, target in messages.items():
@@ -61,10 +61,10 @@ def build_release(version: str, output_dir: Path) -> Path:
     write_pack()
     validate()
     output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / f"JustVolleyball-zhTW-{version}.zip"
+    target = output_dir / f"JustVolleyball-zhCN-{version}.zip"
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name in sorted(FILES):
-            entry = zipfile.ZipInfo(f"JustVolleyball-zhTW/{name}", date_time=(1980, 1, 1, 0, 0, 0))
+            entry = zipfile.ZipInfo(f"JustVolleyball-zhCN/{name}", date_time=(1980, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             entry.compress_type = zipfile.ZIP_DEFLATED
@@ -76,7 +76,7 @@ def build_release(version: str, output_dir: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="v1.3.0")
+    parser.add_argument("--version", default="v1.3.0-zhCN")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     target = build_release(args.version, args.output_dir)
