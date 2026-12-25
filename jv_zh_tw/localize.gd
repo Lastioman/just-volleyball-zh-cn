@@ -1,5 +1,5 @@
 extends Node
-## Traditional Chinese presentation and optional room-synchronized fun stats.
+## Simplified Chinese presentation and optional room-synchronized fun stats.
 
 var _messages: Dictionary = {}
 var _normalized: Dictionary = {}
@@ -45,26 +45,26 @@ var _pending_exits: Dictionary = {}
 var _detached: Dictionary = {}
 var _cleanup_queued := false
 const STATIC_INTERVAL := 0.2
-const NATIVE_MODE_META := "jv_zh_tw_native_mode"
-const SCORE_HEADERS = {"player": "玩家", "pts": "得分", "spk": "扣球", "blk": "攔網", "rec": "接球", "set": "舉球", "ast": "助攻", "ace": "發球", "dig": "救球", "net": "連線"}
+const NATIVE_MODE_META := "jv_zh_CN_native_mode"
+const SCORE_HEADERS = {"player": "玩家", "pts": "得分", "spk": "扣球", "blk": "拦网", "rec": "接球", "set": "举球", "ast": "助攻", "ace": "发球", "dig": "救球", "net": "连线"}
 
 func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 10000
 	_base = get_script().resource_path.get_base_dir()
-	var guide = _base.path_join("guide_zhTW.pck")
+	var guide = _base.path_join("guide_zhCN.pck")
 	if FileAccess.file_exists(guide):
 		if not ProjectSettings.load_resource_pack(guide):
-			push_warning("[JV zh-TW] Could not load translated guide data")
+			push_warning("[JV zh-CN] Could not load translated guide data")
 	var data = JSON.parse_string(FileAccess.get_file_as_string(_base.path_join("translations.json")))
 	if not data is Dictionary:
-		push_error("[JV zh-TW] Cannot read translations.json")
+		push_error("[JV zh-CN] Cannot read translations.json")
 		set_process(false)
 		return
 	_messages = data
 	_format.compile("%[-+0 #]*[0-9]*(?:\\.[0-9]+)?[sdf]")
 	_translation = Translation.new()
-	_translation.locale = "zh_TW"
+	_translation.locale = "zh_CN"
 	for source: String in _messages:
 		var target: String = _messages[source]
 		_translation.add_message(source, target)
@@ -93,15 +93,15 @@ func _enter_tree() -> void:
 				_native_pad_messages[source] = target
 				_translation.add_message(source, target)
 	TranslationServer.add_translation(_translation)
-	TranslationServer.set_locale("zh_TW")
+	TranslationServer.set_locale("zh_CN")
 	_chinese = _load_chinese_font()
 	_chinese_bold = _load_chinese_font(true)
 	get_tree().node_added.connect(_on_node_added)
 	call_deferred("_refresh")
-	print("[JV zh-TW] v1.3.0 loaded ", _messages.size(), " entries")
+	print("[JV zh-CN] v1.3.0-zhCN loaded ", _messages.size(), " entries")
 
 func _ready() -> void:
-	TranslationServer.set_locale("zh_TW")
+	TranslationServer.set_locale("zh_CN")
 	_start_modules()
 	_refresh()
 
@@ -205,7 +205,7 @@ func _load_chinese_font(bold: bool = false) -> Font:
 	var windows = OS.get_environment("WINDIR")
 	if windows.is_empty():
 		windows = "C:/Windows"
-	var files = ["msjhbd.ttc", "msjh.ttc", "mingliu.ttc"] if bold else ["msjh.ttc", "msjhbd.ttc", "mingliu.ttc"]
+	var files = ["msyhbd.ttc", "msyh.ttc", "simhei.ttf"] if bold else ["msyh.ttc", "msyhbd.ttc", "simhei.ttf"]
 	for file in files:
 		var path = windows.path_join("Fonts").path_join(file)
 		if FileAccess.file_exists(path):
@@ -213,7 +213,7 @@ func _load_chinese_font(bold: bool = false) -> Font:
 			font.data = FileAccess.get_file_as_bytes(path)
 			return font
 	var font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC", "Microsoft YaHei"])
+	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Microsoft JhengHei"])
 	font.font_weight = 700 if bold else 400
 	return font
 
@@ -247,7 +247,7 @@ func _translate(value: String) -> String:
 			var argument = found.get_string(index)
 			if item.source in ["outfit: %s", "ball: %s", "stage: %s"]:
 				if item.source == "outfit: %s" and argument.to_lower() == "gym":
-					argument = "運動服"
+					argument = "运动服"
 				elif _normalized.has(argument.to_lower()):
 					argument = _normalized[argument.to_lower()]
 			pieces += target.substr(cursor, placeholder.get_start() - cursor) + argument
@@ -515,8 +515,8 @@ func _track(node: Node) -> void:
 	# and immediate; ordinary menus only need the slower maintenance pass.
 	if not state.identity and (node is Label3D or "/control_hints.gd" in state.paths or "/hud.gd" in state.paths or "/stats_drawer.gd" in state.paths or "/score_table.gd" in state.paths or "/lobby/rules_strip.gd" in state.paths):
 		_hot_nodes.append(weakref(node))
-	if node.get_meta("jv_zh_tw_tracker", 0) != get_instance_id():
-		node.set_meta("jv_zh_tw_tracker", get_instance_id())
+	if node.get_meta("jv_zh_CN_tracker", 0) != get_instance_id():
+		node.set_meta("jv_zh_CN_tracker", get_instance_id())
 		node.tree_entered.connect(_invalidate_node.bind(id))
 		node.renamed.connect(_invalidate_node.bind(id))
 		node.tree_exited.connect(_on_node_tree_exited.bind(id, weakref(node)))
@@ -569,18 +569,18 @@ func _context_text(node: Node, text: String) -> String:
 	if key in ["block", "blocks", "sets", "error", "play", "setting", "gym"]:
 		var paths: String = _get_state(node).paths
 		if key == "block" and "/player_menu.gd" in paths:
-			return "封鎖"
+			return "封锁"
 		if "/hud.gd" in paths or "/stats_drawer.gd" in paths:
 			if key == "sets":
-				return "舉球"
+				return "举球"
 			if key == "error":
-				return "失誤"
+				return "失误"
 		if key == "play" and "/replay/" in paths:
 			return "播放"
 		if key == "gym" and ("/locker.gd" in paths or "/shop.gd" in paths):
-			return "運動服"
+			return "运动服"
 		if key == "setting" and (str(node.name).to_lower().contains("header") or str(node.name).to_lower().contains("column")):
-			return "設定"
+			return "设置"
 	return _translate(text)
 
 func _use_native_hint(node: Node, state: Dictionary, source: String, target: String) -> bool:
@@ -814,8 +814,8 @@ func _process(delta: float) -> void:
 	_process_calls += 1
 	_visibility_cache.clear()
 	# The game may reset its locale while booting or changing settings.
-	if TranslationServer.get_locale() != "zh_TW":
-		TranslationServer.set_locale("zh_TW")
+	if TranslationServer.get_locale() != "zh_CN":
+		TranslationServer.set_locale("zh_CN")
 	_elapsed += delta
 	if _elapsed >= STATIC_INTERVAL:
 		_elapsed = fmod(_elapsed, STATIC_INTERVAL)
