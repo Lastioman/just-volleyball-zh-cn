@@ -18,7 +18,7 @@ FILES = (
     "Install.cmd",
     "Uninstall.cmd",
     "Setup.ps1",
-    "使用說明.txt",
+    "使用说明.txt",
     "README.md",
     "CHANGELOG.md",
     "docs/VALIDATION-v1.3.0.md",
