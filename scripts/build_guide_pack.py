@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE = "res://game/ui/how_to_text.json"
-DEFAULT_SOURCE = ROOT / "jv_zh_tw" / "guide_zhTW.json"
-DEFAULT_OUTPUT = ROOT / "jv_zh_tw" / "guide_zhTW.pck"
+DEFAULT_SOURCE = ROOT / "jv_zh_cn" / "guide_zhCN.json"
+DEFAULT_OUTPUT = ROOT / "jv_zh_cn" / "guide_zhCN.pck"
 
 
 def build_pack(payload: bytes) -> bytes:
