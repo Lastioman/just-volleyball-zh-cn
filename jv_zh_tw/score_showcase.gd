@@ -11,20 +11,20 @@ const THEMES = {
 	"portal": ["be8dff", "6a37bb"], "enchant": ["f0c5ff", "813fae"]
 }
 const TITLES = {
-	"spike": ["強攻得分", "SPIKE KILL"], "block": ["鐵壁攔網", "MONSTER BLOCK"],
-	"block out": ["打手出界", "BLOCK OUT"], "ace": ["發球得分", "SERVICE ACE"],
+	"spike": ["强攻得分", "SPIKE KILL"], "block": ["铁壁拦网", "MONSTER BLOCK"],
+	"block out": ["打手出界", "BLOCK OUT"], "ace": ["发球得分", "SERVICE ACE"],
 	"dump": ["巧妙吊球", "DUMP SHOT"], "kill": ["精彩得分", "POINT"],
-	"out": ["出界得分", "OUT OF BOUNDS"], "foot fault": ["踩線犯規", "FOOT FAULT"],
-	"fault": ["犯規得分", "FAULT"], "error": ["拿下一分", "POINT"]
+	"out": ["出界得分", "OUT OF BOUNDS"], "foot fault": ["踩线犯规", "FOOT FAULT"],
+	"fault": ["犯规得分", "FAULT"], "error": ["拿下一分", "POINT"]
 }
 const REASONS = {
-	"serve foul": ["發球違規", "SERVICE FAULT", "發球超時、未合法過網，或發球程序違規"],
-	"line fault": ["越中線犯規", "CENTER LINE FAULT", "球員跨越中線進入對方場區"],
-	"outside the antenna": ["標竿外過網", "ANTENNA FAULT", "排球從標竿外側越過球網"],
-	"foot fault": ["發球踩線", "SERVICE FOOT FAULT", "發球時踩到或越過端線"],
-	"illegal attack on serve": ["非法攻擊發球", "ILLEGAL SERVE ATTACK", "接發球時違規攻擊、攔網或跳躍舉球"],
-	"four touches": ["四次觸球", "FOUR TOUCHES", "同隊觸球超過三次；攔網不計入三次觸球"],
-	"ball out": ["出界得分", "OUT OF BOUNDS", "排球出界，最後觸球的一方失分"]
+	"serve foul": ["发球违规", "SERVICE FAULT", "发球超时、未合法过网，或发球程序违规"],
+	"line fault": ["越中线犯规", "CENTER LINE FAULT", "球员跨越中线进入对方场区"],
+	"outside the antenna": ["标杆外过网", "ANTENNA FAULT", "排球从标杆外侧越过球网"],
+	"foot fault": ["发球踩线", "SERVICE FOOT FAULT", "发球时踩到或越过端线"],
+	"illegal attack on serve": ["非法攻击发球", "ILLEGAL SERVE ATTACK", "接发球时违规攻击、拦网或跳跃举球"],
+	"four touches": ["四次触球", "FOUR TOUCHES", "同队触球超过三次；拦网不计入三次触球"],
+	"ball out": ["出界得分", "OUT OF BOUNDS", "排球出界，最后触球的一方失分"]
 }
 
 var _enabled = true
@@ -101,7 +101,7 @@ class BroadcastArt extends Control:
 		title = str(payload.title)
 		subtitle = str(payload.subtitle)
 		scorer = str(payload.get("scorer", ""))
-		team = "演出預覽" if bool(payload.get("preview", false)) else ("主場得分" if bool(payload.winner_home) else "客場得分")
+		team = "演出预览" if bool(payload.get("preview", false)) else ("主场得分" if bool(payload.winner_home) else "客场得分")
 		home_score = str(payload.home_score)
 		away_score = str(payload.away_score)
 		winner_home = bool(payload.winner_home)
@@ -246,8 +246,8 @@ class BroadcastArt extends Control:
 		var away_color = Color("ff42b9") if not winner_home else Color("9b7d91")
 		home_color.a = score_alpha
 		away_color.a = score_alpha
-		_ink("主場", Vector2(765, score_y - 6), 20, home_color)
-		_ink("客場", Vector2(1072, score_y - 6), 20, away_color)
+		_ink("主场", Vector2(765, score_y - 6), 20, home_color)
+		_ink("客场", Vector2(1072, score_y - 6), 20, away_color)
 		_ink(home_score, Vector2(770, score_y + 65), 68, Color(0.98, 0.99, 1, score_alpha))
 		_ink("—", Vector2(929, score_y + 54), 36, Color(0.56, 0.62, 0.75, score_alpha))
 		_ink(away_score, Vector2(1077, score_y + 65), 68, Color(0.98, 0.99, 1, score_alpha))
@@ -305,7 +305,7 @@ func preview() -> void:
 	var tag = tags[_preview_index % tags.size()]
 	_preview_index += 1
 	var words: Array = TITLES[tag]
-	_last_payload = {"preview": true, "tag": tag, "title": words[0], "subtitle": words[1], "scorer": "非實際對局判定", "winner_home": true, "home_score": "—", "away_score": "—"}
+	_last_payload = {"preview": true, "tag": tag, "title": words[0], "subtitle": words[1], "scorer": "非实际对局判定", "winner_home": true, "home_score": "—", "away_score": "—"}
 	_preview = true
 	_owner_game = null
 	_born_usec = Time.get_ticks_usec()
@@ -404,17 +404,17 @@ func describe_reason(raw_reason: String, tag: String, evidence: Dictionary = {})
 		if raw_reason == "ball out" and tag == "block out":
 			result.title = TITLES["block out"][0]
 			result.subtitle = TITLES["block out"][1]
-			result.detail = "扣球碰到對方攔網球員後出界，攻擊方得分"
+			result.detail = "扣球碰到对方拦网球员后出界，攻击方得分"
 		elif raw_reason == "outside the antenna" and bool(evidence.get("antenna", false)):
-			result.title = "觸碰標竿"
-			result.detail = "排球觸碰標竿，最後觸球的一方失分"
+			result.title = "触碰标杆"
+			result.detail = "排球触碰标杆，最后触球的一方失分"
 	elif raw_reason.is_empty() and bool(evidence.get("net_failed", false)):
-		result.title = "未過網"
+		result.title = "未过网"
 		result.subtitle = "NET FAULT"
-		result.detail = "觸白帶後未過網，球落回己方場內" if bool(evidence.get("tape", false)) else "觸網後未過網，球落回己方場內"
+		result.detail = "触白带后未过网，球落回己方场内" if bool(evidence.get("tape", false)) else "触网后未过网，球落回己方场内"
 	elif not raw_reason.is_empty():
 		# Preserve unknown future native reasons verbatim, without reclassifying.
-		result.detail = "遊戲判定：" + raw_reason.replace("\n", " ").replace("\r", " ").left(100)
+		result.detail = "游戏判定：" + raw_reason.replace("\n", " ").replace("\r", " ").left(100)
 	return result
 
 func _drop_game(id: int) -> void:
@@ -548,7 +548,7 @@ func _accept(game: Node, winner: int, positive: int, negative: int, tag: String,
 func _ensure_art() -> void:
 	if _font == null:
 		var fallback = SystemFont.new()
-		fallback.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC", "sans-serif"])
+		fallback.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
 		fallback.font_weight = 900
 		_font = fallback
 	if is_instance_valid(_art): return
