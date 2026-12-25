@@ -2,7 +2,7 @@ extends Node
 ## Extra match statistics, kept separate from the game's official statistics.
 ## Hosts publish only numeric player IDs and counts through the existing event channel.
 
-const EVENT_KIND = "jv_zh_tw:topples:v1"
+const EVENT_KIND = "jv_zh_cn:topples:v1"
 const MAX_ROWS = 64
 const MAX_ID = 65535
 const MAX_COUNT = 1000000
@@ -228,13 +228,13 @@ func _make_column(parent: HBoxContainer, width: float, header: bool) -> Label:
 		column.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if _column_font == null:
 			var font = SystemFont.new()
-			font.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC", "Microsoft YaHei"])
+			font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Microsoft JhengHei"])
 			font.font_weight = 600
 			_column_font = font
 		column.add_theme_font_override("font", _column_font)
 		column.add_theme_font_size_override("font_size", 14 if header else 17)
 		column.add_theme_color_override("font_color", Color("ffe06a") if header else Color("fff0b0"))
-		column.tooltip_text = "額外趣味統計：撲倒其他玩家的次數。連線時由房主同步；— 表示尚無房主資料。"
+		column.tooltip_text = "额外趣味统计：扑倒其他玩家的次数。连线时由房主同步；— 表示尚无房主数据。"
 		parent.add_child(column)
 		_columns.append(weakref(column))
 	column.custom_minimum_size.x = width
@@ -281,7 +281,7 @@ func _update_table(game: Node, table: Node) -> void:
 	var width = maxf(40.0, minf(56.0, float(table.get("_stat_w"))))
 	for head in heads:
 		if is_instance_valid(head) and head is HBoxContainer:
-			_make_column(head, width, true).text = "撲倒"
+			_make_column(head, width, true).text = "扑倒"
 	for row in rows.values():
 		if not is_instance_valid(row):
 			continue
